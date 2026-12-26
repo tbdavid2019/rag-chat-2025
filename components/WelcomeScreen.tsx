@@ -9,6 +9,7 @@ import { RagStore } from '../types';
 import Spinner from './Spinner';
 import PlusIcon from './icons/PlusIcon';
 import TrashIcon from './icons/TrashIcon';
+import { useImeFormGuard } from '../utils/ime';
 
 interface WelcomeScreenProps {
     stores: RagStore[];
@@ -25,12 +26,14 @@ interface WelcomeScreenProps {
 const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     stores, onSelectStore, onDeleteStore, onCreateStore, isApiKeySelected, onSelectKey, isLoading, apiKeyError, onDisconnect
 }) => {
+    const ime = useImeFormGuard();
     const [newSpaceName, setNewSpaceName] = useState('');
     const [isCreating, setIsCreating] = useState(false);
     const [apiKeyInput, setApiKeyInput] = useState('');
 
     const handleCreate = (e: React.FormEvent) => {
         e.preventDefault();
+        if (ime.isBlocking()) return;
         if (newSpaceName.trim()) {
             onCreateStore(newSpaceName.trim());
             setNewSpaceName('');
@@ -40,6 +43,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
     const handleApiKeySubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        if (ime.isBlocking()) return;
         if (apiKeyInput.trim()) {
             onSelectKey(apiKeyInput.trim());
         }
@@ -55,7 +59,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
                 <div className="flex flex-col items-end w-full md:w-auto">
                     {!isApiKeySelected ? (
-                        <form onSubmit={handleApiKeySubmit} className="flex gap-2 w-full md:w-auto">
+                        <form {...ime.formProps} onSubmit={handleApiKeySubmit} className="flex gap-2 w-full md:w-auto">
                             <input
                                 type="password"
                                 placeholder="Paste Gemini API Key here"
@@ -107,7 +111,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                 {isCreating ? (
                     <div className="bg-white border-2 border-gem-blue rounded-xl p-6 shadow-sm flex flex-col">
                         <h3 className="text-lg font-bold mb-4">New Knowledge Space</h3>
-                        <form onSubmit={handleCreate} className="space-y-4">
+                        <form {...ime.formProps} onSubmit={handleCreate} className="space-y-4">
                             <input
                                 autoFocus
                                 type="text"

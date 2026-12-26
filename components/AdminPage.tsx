@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useImeFormGuard } from '../utils/ime';
 
 interface User {
     username: string;
@@ -14,6 +15,7 @@ interface AdminPageProps {
 }
 
 const AdminPage: React.FC<AdminPageProps> = ({ currentUsername, onBack }) => {
+    const ime = useImeFormGuard();
     const [users, setUsers] = useState<User[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [showAddUser, setShowAddUser] = useState(false);
@@ -49,6 +51,7 @@ const AdminPage: React.FC<AdminPageProps> = ({ currentUsername, onBack }) => {
 
     const handleAddUser = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (ime.isBlocking()) return;
         setError('');
 
         try {
@@ -174,7 +177,7 @@ const AdminPage: React.FC<AdminPageProps> = ({ currentUsername, onBack }) => {
                     </div>
 
                     {showAddUser && (
-                        <form onSubmit={handleAddUser} className="bg-gray-50 p-4 rounded-lg mb-4">
+                        <form {...ime.formProps} onSubmit={handleAddUser} className="bg-gray-50 p-4 rounded-lg mb-4">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                                 <input
                                     type="text"

@@ -8,6 +8,7 @@ import Spinner from './Spinner';
 import PlusIcon from './icons/PlusIcon';
 import TrashIcon from './icons/TrashIcon';
 import RefreshIcon from './icons/RefreshIcon';
+import { useImeFormGuard } from '../utils/ime';
 
 interface RagStoreListProps {
     stores: RagStore[];
@@ -20,6 +21,7 @@ interface RagStoreListProps {
 }
 
 const RagStoreList: React.FC<RagStoreListProps> = ({ stores, selectedStore, isLoading, onCreate, onSelect, onDelete, onRefresh }) => {
+    const ime = useImeFormGuard();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newStoreName, setNewStoreName] = useState('');
 
@@ -34,6 +36,7 @@ const RagStoreList: React.FC<RagStoreListProps> = ({ stores, selectedStore, isLo
 
     const handleConfirmCreate = (e: React.FormEvent) => {
         e.preventDefault();
+        if (ime.isBlocking()) return;
         if (newStoreName.trim()) {
             onCreate(newStoreName.trim());
             handleModalClose();
@@ -71,7 +74,7 @@ const RagStoreList: React.FC<RagStoreListProps> = ({ stores, selectedStore, isLo
                 <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50" role="dialog" aria-modal="true" aria-labelledby="create-store-title">
                     <div className="bg-gem-slate p-6 rounded-lg shadow-xl w-full max-w-md">
                         <h3 id="create-store-title" className="text-xl font-bold mb-4">Create New RAG Store</h3>
-                        <form onSubmit={handleConfirmCreate}>
+                        <form {...ime.formProps} onSubmit={handleConfirmCreate}>
                             <label htmlFor="store-name" className="sr-only">Store Name</label>
                             <input
                                 id="store-name"
