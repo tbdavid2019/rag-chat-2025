@@ -78,7 +78,7 @@
         <div class="max-w-4xl mx-auto flex gap-3">
             <input id="user-input" type="text"
                 class="flex-1 border-gray-300 border p-3 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"
-                placeholder="請輸入您的問題..." onkeydown="if(event.key === 'Enter') sendMessage()">
+                placeholder="請輸入您的問題...">
             <button onclick="sendMessage()"
                 class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-medium transition-colors shadow-md">
                 發送
@@ -91,6 +91,34 @@
 
         // Init Code
         window.addEventListener('DOMContentLoaded', () => {
+            const userInputEl = document.getElementById('user-input');
+            if (userInputEl) {
+                let composing = false;
+                let lastEndedAt = -Infinity;
+                userInputEl.addEventListener('compositionstart', () => { composing = true; });
+                userInputEl.addEventListener('compositionend', () => {
+                    composing = false;
+                    lastEndedAt = Date.now();
+                });
+                userInputEl.addEventListener('blur', () => { composing = false; });
+                userInputEl.addEventListener('keydown', (event) => {
+                    const elapsed = Date.now() - lastEndedAt;
+                    if (
+                        composing ||
+                        event.isComposing ||
+                        event.keyCode === 229 ||
+                        event.which === 229 ||
+                        event.key === 'Process' ||
+                        (elapsed >= 0 && elapsed < 120)
+                    ) {
+                        return;
+                    }
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        sendMessage();
+                    }
+                });
+            }
             const storedKey = localStorage.getItem('km_api_key');
             if (storedKey) {
                 currentApiKey = storedKey;

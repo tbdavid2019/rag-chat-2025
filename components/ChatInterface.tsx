@@ -22,6 +22,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ documentName, history, is
     const [currentSuggestion, setCurrentSuggestion] = useState('');
     const [modalContent, setModalContent] = useState<string | null>(null);
     const chatEndRef = useRef<HTMLDivElement>(null);
+    const composingRef = useRef(false);
+    const lastCompositionEndRef = useRef(-Infinity);
 
     useEffect(() => {
         if (exampleQuestions.length === 0) {
@@ -105,6 +107,12 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ documentName, history, is
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        if (
+            composingRef.current ||
+            Date.now() - lastCompositionEndRef.current < 120
+        ) {
+            return;
+        }
         if (query.trim()) {
             onSendMessage(query);
             setQuery('');
@@ -201,6 +209,27 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ documentName, history, is
                             type="text"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
+                            onCompositionStart={() => {
+                                composingRef.current = true;
+                            }}
+                            onCompositionEnd={() => {
+                                composingRef.current = false;
+                                lastCompositionEndRef.current = Date.now();
+                            }}
+                            onBlur={() => {
+                                composingRef.current = false;
+                            }}
+                            onKeyDown={(e) => {
+                                if (
+                                    e.key === 'Enter' &&
+                                    (e.nativeEvent.isComposing ||
+                                        composingRef.current ||
+                                        e.keyCode === 229 ||
+                                        Date.now() - lastCompositionEndRef.current < 120)
+                                ) {
+                                    e.preventDefault();
+                                }
+                            }}
                             placeholder="Ask a question about the manuals..."
                             className="flex-grow bg-gem-mist border border-gem-mist/50 rounded-full py-3 px-5 focus:outline-none focus:ring-2 focus:ring-gem-blue"
                             disabled={isQueryLoading}
