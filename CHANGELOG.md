@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026.12.30] - 2026-12-30
+
+### 🛡️ Security
+- **ws 8.22.1 → 8.23.4**（經 `@google/genai` 傳遞相依，`overrides` 釘 `^8.23.4`）：修復 Dependabot ws 警示（< 8.23.0）。
+
 ## [2026.11.12] - 2026-11-12
 
 ### 🛡️ Security & Runtime Upgrade (Node.js 26.13.1 Security Hardening)
